@@ -314,8 +314,8 @@
     $('summary').textContent = `${data.inputRegionCount} regions · ${data.issues.filter(i => i.severity === 'error').length} errors · ${partialMasks.length} partial masks to inspect`;
     for (const [index, sheet] of (data.comparisonSheets || []).entries()) {
       const link = element('a', `Comparison sheet ${index + 1}`);
-      if (!/^\s*(javascript|data|vbscript):/i.test(sheet.path)) link.href = sheet.path;
-      link.target = '_blank'; link.rel = 'noopener';
+      // Sheets are bare file names next to this page.
+      link.href = encodeURIComponent(sheet.path); link.target = '_blank'; link.rel = 'noopener';
       $('sheets').append(link);
     }
     const otherIssues = data.issues.filter(i => i.code !== 'fully-masked' && i.code !== 'foreground-mask');
