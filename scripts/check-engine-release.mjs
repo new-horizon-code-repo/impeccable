@@ -72,7 +72,7 @@ async function sidecarDigest(url) {
 function npmPackageUrl(target, version, registry) {
   // Scoped name: the slash is percent-encoded for the registry path.
   const name = `@impeccable/cli-${target}`;
-  return `${registry}/${name.replace('/', '%2f')}/${version}`;
+  return `${registry}/${name.replaceAll('/', '%2f')}/${version}`;
 }
 
 async function npmVersionExists(target, version, registry) {

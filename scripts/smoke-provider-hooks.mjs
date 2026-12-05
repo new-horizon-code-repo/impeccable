@@ -790,8 +790,14 @@ function ensureCursorAgent() {
   });
   if (version.status === 0) return;
 
-  run('/bin/bash', ['-c', '/usr/bin/curl https://cursor.com/install -fsS | /bin/bash'], {
+  const installer = run('/usr/bin/curl', ['-fsS', 'https://cursor.com/install'], {
     cwd: targetRepo,
+    logName: 'cursor-agent-installer-download.log',
+    timeoutMs: 60 * 1000,
+  });
+  run('/bin/bash', [], {
+    cwd: targetRepo,
+    input: installer.stdout,
     logName: 'cursor-agent-install.log',
     timeoutMs: 5 * 60 * 1000,
   });

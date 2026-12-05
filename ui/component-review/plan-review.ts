@@ -58,8 +58,9 @@ export function mountPlanReview(host: HTMLElement, packet: PlanPacket, options: 
   const history = options.history ?? null;
   const params = new URLSearchParams(location.search);
   let submitted = !!options.completed;
-  let view: View = submitted ? 'summary' : (['intro', 'stage', 'summary'].includes(params.get('view') ?? '') ? params.get('view') as View : 'intro');
-  let current = (params.get('item') && queue.some(c => c.id === params.get('item')) ? params.get('item')! : undefined)
+  // Take the view and item from our own lists, never the raw query string.
+  let view: View = submitted ? 'summary' : (['intro', 'stage', 'summary'] as const).find(v => v === params.get('view')) ?? 'intro';
+  let current = queue.find(c => c.id === params.get('item'))?.id
     ?? queue.find(c => itemState(c, draft) === 'pending')?.id ?? queue[0]?.id;
   let enter: 'next' | 'prev' | 'fade' | null = null;
   let form: Form | null = null;
