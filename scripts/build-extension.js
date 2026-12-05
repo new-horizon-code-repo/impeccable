@@ -26,7 +26,7 @@
  * Run: node scripts/build-extension.js
  */
 
-import { execSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -128,11 +128,8 @@ fs.mkdirSync(DIST, { recursive: true });
 // `*` spanning `/`, so `*.DS_Store` strips the file at every depth, not just root.
 function packZip(zipPath, cwd, excludes = []) {
   try { fs.unlinkSync(zipPath); } catch {}
-  const exArgs = excludes.map((e) => `-x ${JSON.stringify(e)}`).join(' ');
-  execSync(
-    `zip -r ${JSON.stringify(zipPath)} .${exArgs ? ' ' + exArgs : ''}`,
-    { cwd, stdio: 'pipe' },
-  );
+  const exArgs = excludes.flatMap((e) => ['-x', e]);
+  execFileSync('zip', ['-r', zipPath, '.', ...exArgs], { cwd, stdio: 'pipe' });
   const size = fs.statSync(zipPath).size;
   console.log(`Packaged ${path.relative(ROOT, zipPath)} (${(size / 1024).toFixed(1)} KB)`);
 }

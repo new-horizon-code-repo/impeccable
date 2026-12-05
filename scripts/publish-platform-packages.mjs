@@ -112,7 +112,7 @@ export async function fetchVerifiedBinary(target, version, base) {
 
 /** True when <name>@<version> already exists on the registry. */
 export async function isPublished(target, version, registry = NPM_REGISTRY) {
-  const name = packageName(target).replace('/', '%2F');
+  const name = packageName(target).replaceAll('/', '%2F');
   const res = await fetch(`${registry}/${name}/${version}`, { redirect: 'follow' });
   if (res.status === 404) return false;
   if (!res.ok) throw new Error(`registry probe failed for ${packageName(target)}@${version}: ${res.status} ${res.statusText}`);

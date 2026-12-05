@@ -34,7 +34,8 @@ const extraUrl = flag('--url');
 
 const dir = path.join(publicRepo, 'tests/fixtures/antipatterns');
 const server = http.createServer((req, res) => {
-  const f = path.join(dir, decodeURIComponent(req.url.split('?')[0]));
+  const f = path.resolve(dir, '.' + decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(dir + path.sep)) { res.statusCode = 404; res.end(); return; }
   try {
     const body = fs.readFileSync(f);
     res.setHeader('Content-Type', f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'application/javascript' : f.endsWith('.svg') ? 'image/svg+xml' : f.endsWith('.png') ? 'image/png' : 'text/html; charset=utf-8');

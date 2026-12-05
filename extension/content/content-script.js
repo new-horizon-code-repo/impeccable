@@ -30,7 +30,7 @@
   const createOverlay = window.__impeccableCreateOverlay;
   // One session id per content-script instance: a re-scan supersedes the
   // previous run of the same tab in the offscreen document.
-  const sessionId = `tab-${Math.random().toString(36).slice(2)}`;
+  const sessionId = `tab-${Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
   const candidateSessionId = `${sessionId}-lazy`;
 
   let injected = false;      // a scan has produced findings on this page

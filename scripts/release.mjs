@@ -394,20 +394,29 @@ function extractHighlights(entryHtml) {
   while ((match = liRe.exec(entryHtml))) {
     const strong = match[1].match(/<strong>([\s\S]*?)<\/strong>/);
     if (!strong) continue;
-    const text = strong[1]
-      .replace(/<[^>]+>/g, '')
-      .replace(/&times;/g, '×')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
+    const text = decodeEntities(stripTags(strong[1]))
       .replace(/\s+/g, ' ')
       .replace(/[.!?]+\s*$/, '')
       .trim();
     if (text) highlights.push(text);
   }
   return highlights;
+}
+
+// Repeat until stable so nested tags like `<<b>b>` cannot leave a tag behind.
+function stripTags(html) {
+  let prev;
+  do {
+    prev = html;
+    html = html.replace(/<[^>]+>/g, '');
+  } while (html !== prev);
+  return html;
+}
+
+// One pass, so `&amp;lt;` becomes `&lt;` rather than `<`.
+function decodeEntities(s) {
+  const entities = { times: '×', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+  return s.replace(/&(times|amp|lt|gt|quot|#39);/g, (_, name) => entities[name]);
 }
 
 function renderTweet(cfg, version, entryHtml, tag) {
@@ -441,12 +450,7 @@ function htmlToMarkdown(html) {
   md = md.replace(/<code>([\s\S]*?)<\/code>/g, '`$1`');
   md = md.replace(/<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, '[$2]($1)');
   md = md.replace(/<\/?(ul|div|span)[^>]*>/g, '');
-  md = md.replace(/&times;/g, '×');
-  md = md.replace(/&amp;/g, '&');
-  md = md.replace(/&lt;/g, '<');
-  md = md.replace(/&gt;/g, '>');
-  md = md.replace(/&quot;/g, '"');
-  md = md.replace(/&#39;/g, "'");
+  md = decodeEntities(md);
   md = md.replace(/^[ \t]+/gm, '');
   md = md.replace(/[ \t]+\n/g, '\n');
   md = md.replace(/\n{3,}/g, '\n\n');
